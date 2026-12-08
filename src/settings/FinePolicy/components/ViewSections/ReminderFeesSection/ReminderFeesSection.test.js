@@ -1,4 +1,9 @@
-import { render } from '@folio/jest-config-stripes/testing-library/react';
+import {
+  render,
+  screen,
+} from '@folio/jest-config-stripes/testing-library/react';
+
+import { MultiColumnList } from '@folio/stripes/components';
 
 import ReminderFeesSection, { generateFormatter } from './ReminderFeesSection';
 
@@ -17,11 +22,31 @@ describe('ReminderFeesSection', () => {
         getCheckboxValue={getCheckboxValue}
         policy={policy}
         blockTemplates={[]}
+        blockTemplatesLoaded
         noticeTemplates={[]}
       />
     );
 
     expect(getByTestId('reminderFeesTestId')).toBeInTheDocument();
+  });
+
+  it('should pass block templates and their loaded state to the table formatter', () => {
+    render(
+      <ReminderFeesSection
+        getCheckboxValue={getCheckboxValue}
+        policy={{ reminderSchedule: [] }}
+        blockTemplates={[{ id: 'block-template-1', name: 'Block template 1' }]}
+        blockTemplatesLoaded
+      />
+    );
+
+    const { formatter } = MultiColumnList.mock.lastCall[0];
+
+    expect(formatter.blockTemplateId({ blockTemplateId: 'block-template-1' })).toBe('Block template 1');
+
+    render(formatter.blockTemplateId({ blockTemplateId: 'deleted-template' }));
+
+    expect(screen.getByText('ui-circulation.settings.finePolicy.reminderFees.unknownBlockTemplate')).toBeInTheDocument();
   });
 
   describe('generateFormatter function', () => {
@@ -44,7 +69,7 @@ describe('ReminderFeesSection', () => {
       timeUnitId: 'day',
     };
 
-    const formatter = generateFormatter(mockNoticeTemplatesById, mockblockTemplateId);
+    const formatter = generateFormatter(mockNoticeTemplatesById, mockblockTemplateId, true);
 
     it('should format sequence correctly', () => {
       expect(formatter.sequence(mockItem)).toEqual(2);
@@ -79,6 +104,26 @@ describe('ReminderFeesSection', () => {
     it('should format noticeFormat correctly', () => {
       const { container } = render(<>{formatter.noticeFormat(mockItem)}</>);
       expect(container).toHaveTextContent('ui-circulation.settings.finePolicy.reminderFees.noticeMethods.email');
+    });
+
+    it('should format blockTemplateId as the template name', () => {
+      expect(formatter.blockTemplateId(mockItem)).toEqual('Template 3');
+    });
+
+    it('should format blockTemplateId as "No block" when no template is set', () => {
+      const { container } = render(<>{formatter.blockTemplateId({ ...mockItem, blockTemplateId: undefined })}</>);
+      expect(container).toHaveTextContent('ui-circulation.settings.finePolicy.reminderFees.noBlock');
+    });
+
+    it('should format blockTemplateId as "Unknown block template" when the template no longer exists', () => {
+      const { container } = render(<>{formatter.blockTemplateId({ ...mockItem, blockTemplateId: 'deleted' })}</>);
+      expect(container).toHaveTextContent('ui-circulation.settings.finePolicy.reminderFees.unknownBlockTemplate');
+    });
+
+    it('should format blockTemplateId as empty, not "No block", while templates are not loaded', () => {
+      const loadingFormatter = generateFormatter(mockNoticeTemplatesById, {}, false);
+
+      expect(loadingFormatter.blockTemplateId(mockItem)).toEqual('');
     });
 
     it('should format timeUnitId correctly', () => {

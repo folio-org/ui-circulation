@@ -32,13 +32,27 @@ const columnWidths = {
 const timeUnitsByValue = keyBy(timeUnits, 'value');
 const noticeMethodsByValue = keyBy(noticeMethods, 'value');
 
-export const generateFormatter = (noticeTemplatesById) => {
+const formatBlockTemplate = (blockTemplateId, blockTemplatesById, blockTemplatesLoaded) => {
+  if (!blockTemplateId) {
+    return <FormattedMessage id="ui-circulation.settings.finePolicy.reminderFees.noBlock" />;
+  }
+
+  if (blockTemplatesById[blockTemplateId]) {
+    return blockTemplatesById[blockTemplateId].name;
+  }
+
+  return blockTemplatesLoaded
+    ? <FormattedMessage id="ui-circulation.settings.finePolicy.reminderFees.unknownBlockTemplate" />
+    : '';
+};
+
+export const generateFormatter = (noticeTemplatesById, blockTemplatesById, blockTemplatesLoaded) => {
   return {
     sequence: (item) => (item.rowIndex + 1),
     reminderFee: (item) => parseFloat(item?.reminderFee || 0).toFixed(2),
     after: (item) => <FormattedMessage id={`ui-circulation.settings.finePolicy.reminderFees.${item.rowIndex ? 'previousReminder' : 'overdue'}`} />,
     noticeTemplateId: (item) => noticeTemplatesById[item.noticeTemplateId]?.name ?? '',
-    blockTemplateId: () => <FormattedMessage id="ui-circulation.settings.finePolicy.reminderFees.noBlock" />,
+    blockTemplateId: (item) => formatBlockTemplate(item.blockTemplateId, blockTemplatesById, blockTemplatesLoaded),
     noticeFormat: (item) => (noticeMethodsByValue[item.noticeFormat]?.label ? <FormattedMessage id={noticeMethodsByValue[item.noticeFormat]?.label} /> : ''),
     timeUnitId: (item) => <FormattedMessage id={timeUnitsByValue[item.timeUnitId]?.label} />,
   };
@@ -48,6 +62,8 @@ const ReminderFeesSection = (props) => {
   const {
     policy,
     noticeTemplates,
+    blockTemplates,
+    blockTemplatesLoaded,
     getCheckboxValue,
   } = props;
   const {
@@ -59,7 +75,8 @@ const ReminderFeesSection = (props) => {
     reminderSchedule,
   } = policy;
   const noticeTemplatesById = keyBy(noticeTemplates, 'id');
-  const resultFormatter = generateFormatter(noticeTemplatesById);
+  const blockTemplatesById = keyBy(blockTemplates, 'id');
+  const resultFormatter = generateFormatter(noticeTemplatesById, blockTemplatesById, blockTemplatesLoaded);
 
   return (
     <Accordion
@@ -138,6 +155,11 @@ ReminderFeesSection.propTypes = {
   noticeTemplates: PropTypes.arrayOf(PropTypes.shape({
     id: PropTypes.string,
   })),
+  blockTemplates: PropTypes.arrayOf(PropTypes.shape({
+    id: PropTypes.string,
+    name: PropTypes.string,
+  })),
+  blockTemplatesLoaded: PropTypes.bool,
   getCheckboxValue: PropTypes.func.isRequired,
 };
 

@@ -15,6 +15,7 @@ import buildStripes from '../../../test/jest/__mock__/stripes.mock';
 import {
   FinesSection,
   OverdueAboutSection,
+  ReminderFeesSection,
 } from './components/ViewSections';
 import { Metadata } from '../components';
 import FinePolicyDetail from './FinePolicyDetail';
@@ -154,5 +155,24 @@ describe('FinePolicyDetail', () => {
 
       expect(getById(mockTestIds.overdueAboutSection).getByText(testValue)).toBeVisible();
     });
+  });
+
+  it('should pass block templates and their loaded state to "ReminderFeesSection"', () => {
+    const records = [{ id: 'block-template-1', name: 'Block template 1' }];
+
+    render(
+      <FinePolicyDetail
+        {...testDefaultProps}
+        parentResources={{
+          ...testDefaultProps.parentResources,
+          blockTemplates: { records, hasLoaded: true },
+        }}
+      />
+    );
+
+    expect(ReminderFeesSection).toHaveBeenLastCalledWith(expect.objectContaining({
+      blockTemplates: records,
+      blockTemplatesLoaded: true,
+    }), {});
   });
 });

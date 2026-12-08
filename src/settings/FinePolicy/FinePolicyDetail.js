@@ -47,6 +47,7 @@ class FinePolicyDetail extends React.Component {
         records: PropTypes.arrayOf(PropTypes.shape({
           id: PropTypes.string,
         })),
+        hasLoaded: PropTypes.bool,
       }),
     }).isRequired,
   };
@@ -78,7 +79,7 @@ class FinePolicyDetail extends React.Component {
       },
       parentResources: {
         noticeTemplates: { records: noticeTemplates },
-        blockTemplates: { records: blockTemplates },
+        blockTemplates: { records: blockTemplates, hasLoaded: blockTemplatesLoaded },
       }
     } = this.props;
 
@@ -112,6 +113,7 @@ class FinePolicyDetail extends React.Component {
               getCheckboxValue={this.getCheckboxValue}
               noticeTemplates={noticeTemplates}
               blockTemplates={blockTemplates}
+              blockTemplatesLoaded={blockTemplatesLoaded}
             />
           </AccordionSet>
         </AccordionStatus>

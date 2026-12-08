@@ -26,6 +26,7 @@ const ReminderFeesFields = props => {
     canDelete = true,
     noticeTemplates = [],
     blockTemplates = [],
+    blockTemplatesLoaded = false,
   } = props;
   const sequenceLabel = formatMessage({ id: 'ui-circulation.settings.finePolicy.reminderFees.sequence' });
   const intervalLabel = formatMessage({ id: 'ui-circulation.settings.finePolicy.reminderFees.interval' });
@@ -45,6 +46,25 @@ const ReminderFeesFields = props => {
     label: it.name,
     value: it.id,
   }));
+
+  // A deleted template would otherwise be displayed as "No block"
+  const getBlockTemplateOptions = (selectedId) => {
+    const options = [
+      { label: formatMessage({ id: 'ui-circulation.settings.finePolicy.reminderFees.noBlock' }), value: '' },
+      ...blockTemplateOptions,
+    ];
+
+    if (selectedId && !blockTemplateOptions.some(({ value }) => value === selectedId)) {
+      options.push({
+        label: blockTemplatesLoaded
+          ? formatMessage({ id: 'ui-circulation.settings.finePolicy.reminderFees.unknownBlockTemplate' })
+          : '',
+        value: selectedId,
+      });
+    }
+
+    return options;
+  };
 
   const timeUnitsOptions = timeUnits.map(({ label, value }) => ({
     label: formatMessage({ id: label }),
@@ -94,14 +114,14 @@ const ReminderFeesFields = props => {
         </Label>
       </Col>
       <Col sm={2}>
-        <Label tagName="legend" required>
+        <Label tagName="legend">
           {blockTemplateLabel}
         </Label>
       </Col>
     </Row>
   );
 
-  const renderField = (field, index) => (
+  const renderField = (field, index, fields) => (
     <Row>
       <Col sm={1}>
         {index + 1}
@@ -159,8 +179,8 @@ const ReminderFeesFields = props => {
           aria-label={blockTemplateLabel}
           name={`${field}.blockTemplateId`}
           component={Select}
-          dataOptions={[{ label: formatMessage({ id: 'ui-circulation.settings.finePolicy.reminderFees.noBlock' }), value: '' }, ...blockTemplateOptions]}
-          disabled
+          dataOptions={getBlockTemplateOptions(fields.value[index].blockTemplateId)}
+          disabled={!canEdit || !blockTemplatesLoaded}
         />
       </Col>
     </Row>
@@ -198,6 +218,7 @@ ReminderFeesFields.propTypes = {
     id: PropTypes.string,
     name: PropTypes.string,
   })),
+  blockTemplatesLoaded: PropTypes.bool,
 };
 
 export default ReminderFeesFields;
