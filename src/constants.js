@@ -712,3 +712,9 @@ export const NOTICE_FORMATS = {
   PRINT: 'print',
   TEXT_MESSAGE: 'textMessage',
 };
+
+export const RESOURCE_STATUS = {
+  LOADING: 'loading',
+  LOADED: 'loaded',
+  FAILED: 'failed',
+};

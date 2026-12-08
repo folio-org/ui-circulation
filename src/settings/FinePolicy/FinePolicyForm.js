@@ -30,6 +30,7 @@ import {
 } from '../components';
 
 import { FinePolicy as validateFinePolicy } from '../Validation';
+import { getResourceStatus } from '../utils/utils';
 
 import css from './FineSection.css';
 
@@ -64,6 +65,8 @@ class FinePolicyForm extends React.Component {
           id: PropTypes.string,
           name: PropTypes.string,
         })),
+        hasLoaded: PropTypes.bool,
+        failed: PropTypes.oneOfType([PropTypes.bool, PropTypes.object]),
       }),
     }).isRequired,
   };
@@ -89,7 +92,7 @@ class FinePolicyForm extends React.Component {
       },
       parentResources: {
         noticeTemplates: { records: noticeTemplates },
-        blockTemplates: { records: blockTemplates },
+        blockTemplates: blockTemplatesResource,
       },
     } = this.props;
 
@@ -150,7 +153,8 @@ class FinePolicyForm extends React.Component {
                   initialValues={initialValues}
                   policy
                   noticeTemplates={noticeTemplates}
-                  blockTemplates={blockTemplates}
+                  blockTemplates={blockTemplatesResource?.records}
+                  blockTemplatesStatus={getResourceStatus(blockTemplatesResource)}
                   change={change}
                 />
               </AccordionSet>

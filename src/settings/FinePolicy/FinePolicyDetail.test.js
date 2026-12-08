@@ -15,9 +15,11 @@ import buildStripes from '../../../test/jest/__mock__/stripes.mock';
 import {
   FinesSection,
   OverdueAboutSection,
+  ReminderFeesSection,
 } from './components/ViewSections';
 import { Metadata } from '../components';
 import FinePolicyDetail from './FinePolicyDetail';
+import { RESOURCE_STATUS } from '../../constants';
 
 const mockFinePolicyReturnValue = {
   metadata: 'testMetadata',
@@ -153,6 +155,45 @@ describe('FinePolicyDetail', () => {
       );
 
       expect(getById(mockTestIds.overdueAboutSection).getByText(testValue)).toBeVisible();
+    });
+  });
+
+  describe('block template status', () => {
+    const renderWithBlockTemplates = (blockTemplates) => {
+      ReminderFeesSection.mockClear();
+      render(
+        <FinePolicyDetail
+          {...testDefaultProps}
+          parentResources={{
+            ...testDefaultProps.parentResources,
+            blockTemplates,
+          }}
+        />
+      );
+
+      return ReminderFeesSection.mock.lastCall[0];
+    };
+
+    it('should pass block templates as loaded once the resource has loaded', () => {
+      const records = [{ id: 'block-template-1', name: 'Block template 1' }];
+      const props = renderWithBlockTemplates({ records, hasLoaded: true, failed: false });
+
+      expect(props).toEqual(expect.objectContaining({
+        blockTemplates: records,
+        blockTemplatesStatus: RESOURCE_STATUS.LOADED,
+      }));
+    });
+
+    it('should pass block templates as loading while the resource is loading', () => {
+      const props = renderWithBlockTemplates({ records: [], hasLoaded: false, failed: false });
+
+      expect(props.blockTemplatesStatus).toBe(RESOURCE_STATUS.LOADING);
+    });
+
+    it('should pass block templates as failed when loading failed', () => {
+      const props = renderWithBlockTemplates({ records: [], hasLoaded: true, failed: { httpStatus: 500 } });
+
+      expect(props.blockTemplatesStatus).toBe(RESOURCE_STATUS.FAILED);
     });
   });
 });

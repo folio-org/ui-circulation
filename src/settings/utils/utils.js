@@ -10,6 +10,7 @@ import {
 } from '@folio/stripes/core';
 import {
   CONSORTIUM_TITLE_LEVEL_REQUESTS,
+  RESOURCE_STATUS,
 } from '../../constants';
 
 export const LAYERS = {
@@ -189,3 +190,12 @@ export const getDataOptions = (tenants = []) => (
     }
   ))
 );
+
+// A resource that has not loaded (yet) must not be treated like an empty one.
+export const getResourceStatus = (resource) => {
+  if (resource?.failed) {
+    return RESOURCE_STATUS.FAILED;
+  }
+
+  return resource?.hasLoaded ? RESOURCE_STATUS.LOADED : RESOURCE_STATUS.LOADING;
+};
