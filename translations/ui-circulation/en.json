@@ -527,6 +527,8 @@
   "settings.finePolicy.reminderFees.selectNoticeTemplate": "Select notice template",
   "settings.finePolicy.reminderFees.selectBlockTemplate": "Select block template",
   "settings.finePolicy.reminderFees.noBlock": "No block",
+  "settings.finePolicy.reminderFees.unknownBlockTemplate": "Unknown block template",
+  "settings.finePolicy.reminderFees.blockTemplatesLoadError": "Patron block templates could not be loaded",
   "settings.finePolicy.reminderFees.timeUnit.minutes": "Minute(s)",
   "settings.finePolicy.reminderFees.timeUnit.hours": "Hour(s)",
   "settings.finePolicy.reminderFees.timeUnit.days": "Day(s)",

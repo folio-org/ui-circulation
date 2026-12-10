@@ -10,9 +10,11 @@ import {
   getExcludeTenants,
   getNormalizeData,
   getDataOptions,
+  getResourceStatus,
 } from './utils';
 import {
   CONSORTIUM_TITLE_LEVEL_REQUESTS,
+  RESOURCE_STATUS,
 } from '../../constants';
 
 describe('utils', () => {
@@ -415,6 +417,21 @@ describe('utils', () => {
         { label: 'Tenant A', value: '1' },
         { label: 'Tenant B', value: '2' },
       ]);
+    });
+  });
+
+  describe('getResourceStatus', () => {
+    it('should return "loading" while the resource has not loaded', () => {
+      expect(getResourceStatus(undefined)).toBe(RESOURCE_STATUS.LOADING);
+      expect(getResourceStatus({ records: [], hasLoaded: false })).toBe(RESOURCE_STATUS.LOADING);
+    });
+
+    it('should return "loaded" once the resource has loaded', () => {
+      expect(getResourceStatus({ records: [], hasLoaded: true, failed: false })).toBe(RESOURCE_STATUS.LOADED);
+    });
+
+    it('should return "failed" when loading failed', () => {
+      expect(getResourceStatus({ records: [], hasLoaded: true, failed: { httpStatus: 500 } })).toBe(RESOURCE_STATUS.FAILED);
     });
   });
 });

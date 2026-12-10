@@ -8,9 +8,14 @@ import {
   Col,
   Row,
   KeyValue,
+  MessageBanner,
 } from '@folio/stripes/components';
 
-import { timeUnits, noticeMethods } from '../../../../../constants';
+import {
+  noticeMethods,
+  RESOURCE_STATUS,
+  timeUnits,
+} from '../../../../../constants';
 
 const visibleColumns = ['sequence', 'interval', 'timeUnitId', 'after', 'reminderFee', 'noticeFormat', 'noticeTemplateId', 'blockTemplateId'];
 const columnMapping = {
@@ -32,13 +37,28 @@ const columnWidths = {
 const timeUnitsByValue = keyBy(timeUnits, 'value');
 const noticeMethodsByValue = keyBy(noticeMethods, 'value');
 
-export const generateFormatter = (noticeTemplatesById) => {
+const formatBlockTemplate = (blockTemplateId, blockTemplatesById, blockTemplatesStatus) => {
+  if (!blockTemplateId) {
+    return <FormattedMessage id="ui-circulation.settings.finePolicy.reminderFees.noBlock" />;
+  }
+
+  if (blockTemplatesById[blockTemplateId]) {
+    return blockTemplatesById[blockTemplateId].name;
+  }
+
+  // While templates are loading (or failed to load), the name is not known yet, not "No block".
+  return blockTemplatesStatus === RESOURCE_STATUS.LOADED
+    ? <FormattedMessage id="ui-circulation.settings.finePolicy.reminderFees.unknownBlockTemplate" />
+    : '';
+};
+
+export const generateFormatter = (noticeTemplatesById, blockTemplatesById, blockTemplatesStatus) => {
   return {
     sequence: (item) => (item.rowIndex + 1),
     reminderFee: (item) => parseFloat(item?.reminderFee || 0).toFixed(2),
     after: (item) => <FormattedMessage id={`ui-circulation.settings.finePolicy.reminderFees.${item.rowIndex ? 'previousReminder' : 'overdue'}`} />,
     noticeTemplateId: (item) => noticeTemplatesById[item.noticeTemplateId]?.name ?? '',
-    blockTemplateId: () => <FormattedMessage id="ui-circulation.settings.finePolicy.reminderFees.noBlock" />,
+    blockTemplateId: (item) => formatBlockTemplate(item.blockTemplateId, blockTemplatesById, blockTemplatesStatus),
     noticeFormat: (item) => (noticeMethodsByValue[item.noticeFormat]?.label ? <FormattedMessage id={noticeMethodsByValue[item.noticeFormat]?.label} /> : ''),
     timeUnitId: (item) => <FormattedMessage id={timeUnitsByValue[item.timeUnitId]?.label} />,
   };
@@ -48,6 +68,8 @@ const ReminderFeesSection = (props) => {
   const {
     policy,
     noticeTemplates,
+    blockTemplates,
+    blockTemplatesStatus,
     getCheckboxValue,
   } = props;
   const {
@@ -59,7 +81,8 @@ const ReminderFeesSection = (props) => {
     reminderSchedule,
   } = policy;
   const noticeTemplatesById = keyBy(noticeTemplates, 'id');
-  const resultFormatter = generateFormatter(noticeTemplatesById);
+  const blockTemplatesById = keyBy(blockTemplates, 'id');
+  const resultFormatter = generateFormatter(noticeTemplatesById, blockTemplatesById, blockTemplatesStatus);
 
   return (
     <Accordion
@@ -109,6 +132,11 @@ const ReminderFeesSection = (props) => {
       </Row>
       <Row>
         <Col xs={12}>
+          {blockTemplatesStatus === RESOURCE_STATUS.FAILED && (
+            <MessageBanner type="error">
+              <FormattedMessage id="ui-circulation.settings.finePolicy.reminderFees.blockTemplatesLoadError" />
+            </MessageBanner>
+          )}
           <MultiColumnList
             contentData={reminderSchedule}
             formatter={resultFormatter}
@@ -138,6 +166,11 @@ ReminderFeesSection.propTypes = {
   noticeTemplates: PropTypes.arrayOf(PropTypes.shape({
     id: PropTypes.string,
   })),
+  blockTemplates: PropTypes.arrayOf(PropTypes.shape({
+    id: PropTypes.string,
+    name: PropTypes.string,
+  })),
+  blockTemplatesStatus: PropTypes.oneOf(Object.values(RESOURCE_STATUS)).isRequired,
   getCheckboxValue: PropTypes.func.isRequired,
 };
 

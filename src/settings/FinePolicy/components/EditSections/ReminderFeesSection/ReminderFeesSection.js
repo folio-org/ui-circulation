@@ -11,9 +11,16 @@ import {
 } from '@folio/stripes/components';
 
 import ReminderFeesFields from './ReminderFeesFields';
-import { yesNoOptions } from '../../../../../constants';
+import {
+  RESOURCE_STATUS,
+  yesNoOptions,
+} from '../../../../../constants';
 
-const ReminderFeesSection = ({ noticeTemplates, blockTemplates }) => {
+const ReminderFeesSection = ({
+  noticeTemplates,
+  blockTemplates,
+  blockTemplatesStatus,
+}) => {
   const intl = useIntl();
   const { formatMessage } = intl;
   const dataOptions = yesNoOptions.map(({ label, value }) => ({
@@ -90,6 +97,7 @@ const ReminderFeesSection = ({ noticeTemplates, blockTemplates }) => {
         <ReminderFeesFields
           noticeTemplates={noticeTemplates}
           blockTemplates={blockTemplates}
+          blockTemplatesStatus={blockTemplatesStatus}
         />
       </Accordion>
     </div>
@@ -105,6 +113,7 @@ ReminderFeesSection.propTypes = {
     id: PropTypes.string,
     name: PropTypes.string,
   })),
+  blockTemplatesStatus: PropTypes.oneOf(Object.values(RESOURCE_STATUS)).isRequired,
 };
 
 export default ReminderFeesSection;

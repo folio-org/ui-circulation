@@ -26,6 +26,7 @@ import {
 
 import { Metadata } from '../components';
 import FinePolicy from '../Models/FinePolicy';
+import { getResourceStatus } from '../utils/utils';
 
 class FinePolicyDetail extends React.Component {
   static propTypes = {
@@ -47,6 +48,8 @@ class FinePolicyDetail extends React.Component {
         records: PropTypes.arrayOf(PropTypes.shape({
           id: PropTypes.string,
         })),
+        hasLoaded: PropTypes.bool,
+        failed: PropTypes.oneOfType([PropTypes.bool, PropTypes.object]),
       }),
     }).isRequired,
   };
@@ -78,7 +81,7 @@ class FinePolicyDetail extends React.Component {
       },
       parentResources: {
         noticeTemplates: { records: noticeTemplates },
-        blockTemplates: { records: blockTemplates },
+        blockTemplates: blockTemplatesResource,
       }
     } = this.props;
 
@@ -111,7 +114,8 @@ class FinePolicyDetail extends React.Component {
               policy={finePolicy.reminderFeesPolicy}
               getCheckboxValue={this.getCheckboxValue}
               noticeTemplates={noticeTemplates}
-              blockTemplates={blockTemplates}
+              blockTemplates={blockTemplatesResource?.records}
+              blockTemplatesStatus={getResourceStatus(blockTemplatesResource)}
             />
           </AccordionSet>
         </AccordionStatus>

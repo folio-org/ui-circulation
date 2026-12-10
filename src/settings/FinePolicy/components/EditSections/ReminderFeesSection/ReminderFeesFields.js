@@ -14,9 +14,14 @@ import {
   Row,
   Col,
   Label,
+  MessageBanner,
 } from '@folio/stripes/components';
 
-import { timeUnits, noticeMethods } from '../../../../../constants';
+import {
+  noticeMethods,
+  RESOURCE_STATUS,
+  timeUnits,
+} from '../../../../../constants';
 
 const ReminderFeesFields = props => {
   const { formatMessage } = useIntl();
@@ -26,7 +31,9 @@ const ReminderFeesFields = props => {
     canDelete = true,
     noticeTemplates = [],
     blockTemplates = [],
+    blockTemplatesStatus,
   } = props;
+  const blockTemplatesLoaded = blockTemplatesStatus === RESOURCE_STATUS.LOADED;
   const sequenceLabel = formatMessage({ id: 'ui-circulation.settings.finePolicy.reminderFees.sequence' });
   const intervalLabel = formatMessage({ id: 'ui-circulation.settings.finePolicy.reminderFees.interval' });
   const frequencyLabel = formatMessage({ id: 'ui-circulation.settings.finePolicy.reminderFees.frequency' });
@@ -45,6 +52,26 @@ const ReminderFeesFields = props => {
     label: it.name,
     value: it.id,
   }));
+
+  // A saved template that is not among the options must not be displayed as "No block". It is
+  // only "unknown" once the templates have loaded; before that its name is simply not known yet.
+  const getBlockTemplateOptions = (selectedId) => {
+    const options = [
+      { label: formatMessage({ id: 'ui-circulation.settings.finePolicy.reminderFees.noBlock' }), value: '' },
+      ...blockTemplateOptions,
+    ];
+
+    if (selectedId && !blockTemplateOptions.some(({ value }) => value === selectedId)) {
+      options.push({
+        label: blockTemplatesLoaded
+          ? formatMessage({ id: 'ui-circulation.settings.finePolicy.reminderFees.unknownBlockTemplate' })
+          : '',
+        value: selectedId,
+      });
+    }
+
+    return options;
+  };
 
   const timeUnitsOptions = timeUnits.map(({ label, value }) => ({
     label: formatMessage({ id: label }),
@@ -94,14 +121,14 @@ const ReminderFeesFields = props => {
         </Label>
       </Col>
       <Col sm={2}>
-        <Label tagName="legend" required>
+        <Label tagName="legend">
           {blockTemplateLabel}
         </Label>
       </Col>
     </Row>
   );
 
-  const renderField = (field, index) => (
+  const renderField = (field, index, fields) => (
     <Row>
       <Col sm={1}>
         {index + 1}
@@ -159,30 +186,37 @@ const ReminderFeesFields = props => {
           aria-label={blockTemplateLabel}
           name={`${field}.blockTemplateId`}
           component={Select}
-          dataOptions={[{ label: formatMessage({ id: 'ui-circulation.settings.finePolicy.reminderFees.noBlock' }), value: '' }, ...blockTemplateOptions]}
-          disabled
+          dataOptions={getBlockTemplateOptions(fields.value[index].blockTemplateId)}
+          disabled={!canEdit || !blockTemplatesLoaded}
         />
       </Col>
     </Row>
   );
 
   return (
-    <FieldArray
-      name="reminderFeesPolicy.reminderSchedule"
-      component={RepeatableField}
-      addLabel={<FormattedMessage id="ui-circulation.settings.finePolicy.reminderFees.add" />}
-      onAdd={fields => fields.push({
-        interval: null,
-        timeUnitId: 'day',
-        reminderFee: null,
-        noticeFormat: '',
-        noticeTemplateId: '',
-      })}
-      headLabels={headLabels}
-      renderField={renderField}
-      canAdd={canAdd}
-      canRemove={canDelete}
-    />
+    <>
+      {blockTemplatesStatus === RESOURCE_STATUS.FAILED && (
+        <MessageBanner type="error">
+          <FormattedMessage id="ui-circulation.settings.finePolicy.reminderFees.blockTemplatesLoadError" />
+        </MessageBanner>
+      )}
+      <FieldArray
+        name="reminderFeesPolicy.reminderSchedule"
+        component={RepeatableField}
+        addLabel={<FormattedMessage id="ui-circulation.settings.finePolicy.reminderFees.add" />}
+        onAdd={fields => fields.push({
+          interval: null,
+          timeUnitId: 'day',
+          reminderFee: null,
+          noticeFormat: '',
+          noticeTemplateId: '',
+        })}
+        headLabels={headLabels}
+        renderField={renderField}
+        canAdd={canAdd}
+        canRemove={canDelete}
+      />
+    </>
   );
 };
 
@@ -198,6 +232,7 @@ ReminderFeesFields.propTypes = {
     id: PropTypes.string,
     name: PropTypes.string,
   })),
+  blockTemplatesStatus: PropTypes.oneOf(Object.values(RESOURCE_STATUS)).isRequired,
 };
 
 export default ReminderFeesFields;

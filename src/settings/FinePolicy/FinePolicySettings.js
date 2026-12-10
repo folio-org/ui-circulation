@@ -81,6 +81,8 @@ class FinePolicySettings extends React.Component {
       params: {
         limit: MAX_UNPAGED_RESOURCE_COUNT,
       },
+      // A failed request is shown as an error banner in the form, not as a global error
+      throwErrors: false,
     },
   });
 

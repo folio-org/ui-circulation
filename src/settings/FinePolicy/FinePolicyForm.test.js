@@ -15,6 +15,7 @@ import FinePolicyForm from './FinePolicyForm';
 import {
   FinesSection,
   OverdueAboutSection,
+  ReminderFeesSection,
 } from './components/EditSections';
 import {
   CancelButton,
@@ -22,6 +23,7 @@ import {
   Metadata,
 } from '../components';
 import FinePolicy from '../Models/FinePolicy';
+import { RESOURCE_STATUS } from '../../constants';
 
 jest.mock('./components/EditSections', () => ({
   FinesSection: jest.fn(() => null),
@@ -193,6 +195,45 @@ describe('FinePolicyForm', () => {
         isSaveButtonDisabled: false,
         onCancel: mockedOnCancel,
       }, {});
+    });
+  });
+
+  describe('block template status', () => {
+    const renderWithBlockTemplates = (blockTemplates) => {
+      ReminderFeesSection.mockClear();
+      render(
+        <FinePolicyForm
+          {...defaultProps}
+          parentResources={{
+            ...defaultProps.parentResources,
+            blockTemplates,
+          }}
+        />
+      );
+
+      return ReminderFeesSection.mock.lastCall[0];
+    };
+
+    it('should pass templates as loaded once the resource has loaded', () => {
+      const records = [{ id: 'block-template-1', name: 'Block template 1' }];
+      const props = renderWithBlockTemplates({ records, hasLoaded: true, failed: false });
+
+      expect(props).toEqual(expect.objectContaining({
+        blockTemplates: records,
+        blockTemplatesStatus: RESOURCE_STATUS.LOADED,
+      }));
+    });
+
+    it('should pass templates as loading while the resource is loading', () => {
+      const props = renderWithBlockTemplates({ records: [], hasLoaded: false, failed: false });
+
+      expect(props.blockTemplatesStatus).toBe(RESOURCE_STATUS.LOADING);
+    });
+
+    it('should pass templates as failed when loading failed', () => {
+      const props = renderWithBlockTemplates({ records: [], hasLoaded: true, failed: { httpStatus: 500 } });
+
+      expect(props.blockTemplatesStatus).toBe(RESOURCE_STATUS.FAILED);
     });
   });
 });
