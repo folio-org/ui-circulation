@@ -2,6 +2,7 @@ import reminderFeesPolicyValidator from './reminder-fees-policy';
 import * as Validation from '../../../constants/Validation/general';
 
 import reminderFeesPolicy from '../../../../test/jest/fixtures/reminderFeesPolicy';
+import reminderFeesPolicyWithoutNotice from '../../../../test/jest/fixtures/reminderFeesPolicyWithoutNotice';
 
 describe('reminderFeesPolicyValidator', () => {
   it('should validate reminderFeePolicy correctly', () => {
@@ -31,5 +32,12 @@ describe('reminderFeesPolicyValidator', () => {
     const validationObject = reminderFeesPolicyValidator(reminderFeesPolicy);
 
     expect(validationObject).toEqual(expectedResult);
+  });
+
+  it('should not require a notice template when notice method is None', () => {
+    const validationObject = reminderFeesPolicyValidator(reminderFeesPolicyWithoutNotice);
+
+    expect(validationObject['reminderFeesPolicy.reminderSchedule[0].noticeTemplateId'].shouldValidate).toBe(false);
+    expect(validationObject['reminderFeesPolicy.reminderSchedule[1].noticeTemplateId'].shouldValidate).toBe(true);
   });
 });

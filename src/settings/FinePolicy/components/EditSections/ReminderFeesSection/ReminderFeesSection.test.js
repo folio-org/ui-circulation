@@ -15,6 +15,7 @@ describe('ReminderFeesSection', () => {
         policy={policy}
         noticeTemplates={[]}
         blockTemplates={[]}
+        change={jest.fn()}
       />
     );
 

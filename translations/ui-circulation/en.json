@@ -533,7 +533,7 @@
   "settings.finePolicy.reminderFees.timeUnit.weeks": "Week(s)",
   "settings.finePolicy.reminderFees.noticeMethods.email": "Email",
   "settings.finePolicy.reminderFees.noticeMethods.print": "Print",
-  "settings.finePolicy.reminderFees.noticeMethods.none": "None",
+  "settings.finePolicy.reminderFees.noticeMethods.sendNoNotice": "Send no notice",
   "settings.finePolicy.reminderFees.countClosed": "Create on closed days",
   "settings.finePolicy.reminderFees.ignoreGracePeriodRecall": "Ignore grace periods for recalls",
   "settings.finePolicy.reminderFees.ignoreGracePeriodHolds": "Ignore grace periods for holds",

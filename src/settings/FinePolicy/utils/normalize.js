@@ -22,5 +22,13 @@ export default (policy) => {
     delete finePolicy.overdueRecallFine;
   }
 
+  // A reminder with notice method None has no template
+  // ID is cleared to avoid sending a notice
+  finePolicy.reminderFeesPolicy?.reminderSchedule?.forEach(reminder => {
+    if (isEmpty(reminder.noticeTemplateId)) {
+      delete reminder.noticeTemplateId;
+    }
+  });
+
   return finePolicy;
 };

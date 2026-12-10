@@ -16,7 +16,26 @@ import {
   Label,
 } from '@folio/stripes/components';
 
-import { timeUnits, noticeMethods } from '../../../../../constants';
+import {
+  timeUnits,
+  noticeMethods,
+  noticeMethodMap,
+} from '../../../../../constants';
+
+const isNoticeFormatNone = (fields, index) => fields.value?.[index]?.noticeFormat === noticeMethodMap.NONE;
+
+// The column header is shared by all reminder fees, so the fields label is marked as required while at least one reminder needs one.
+const isNoticeTemplateRequired = (fields) => !fields.value?.length ||
+  fields.value.some(reminder => reminder?.noticeFormat !== noticeMethodMap.NONE);
+
+const handleNoticeFormatChange = (change, field) => ({ target: { value } }) => {
+  change(`${field}.noticeFormat`, value);
+
+  if (value === noticeMethodMap.NONE) {
+    // clear previously selected template
+    change(`${field}.noticeTemplateId`, '');
+  }
+};
 
 const ReminderFeesFields = props => {
   const { formatMessage } = useIntl();
@@ -26,6 +45,7 @@ const ReminderFeesFields = props => {
     canDelete = true,
     noticeTemplates = [],
     blockTemplates = [],
+    change,
   } = props;
   const sequenceLabel = formatMessage({ id: 'ui-circulation.settings.finePolicy.reminderFees.sequence' });
   const intervalLabel = formatMessage({ id: 'ui-circulation.settings.finePolicy.reminderFees.interval' });
@@ -56,7 +76,7 @@ const ReminderFeesFields = props => {
     value,
   }));
 
-  const headLabels = (
+  const renderHeadLabels = (fields) => (
     <Row>
       <Col sm={1}>
         <Label tagName="legend">
@@ -89,7 +109,12 @@ const ReminderFeesFields = props => {
         </Label>
       </Col>
       <Col sm={2}>
-        <Label tagName="legend" required>
+        {/* Keep key to re-create the label when the asterisk changes */}
+        <Label
+          key={isNoticeTemplateRequired(fields) ? 'required' : 'optional'}
+          tagName="legend"
+          required={isNoticeTemplateRequired(fields)}
+        >
           {noticeTemplateLabel}
         </Label>
       </Col>
@@ -101,7 +126,7 @@ const ReminderFeesFields = props => {
     </Row>
   );
 
-  const renderField = (field, index) => (
+  const renderField = (field, index, fields) => (
     <Row>
       <Col sm={1}>
         {index + 1}
@@ -142,6 +167,7 @@ const ReminderFeesFields = props => {
           name={`${field}.noticeFormat`}
           component={Select}
           dataOptions={[{ label: formatMessage({ id: 'ui-circulation.settings.finePolicy.reminderFees.selectNoticeMethod' }), value: '' }, ...noticeMethodsOptions]}
+          onChange={handleNoticeFormatChange(change, field)}
           disabled={!canEdit}
         />
       </Col>
@@ -151,7 +177,7 @@ const ReminderFeesFields = props => {
           name={`${field}.noticeTemplateId`}
           component={Select}
           dataOptions={[{ label: formatMessage({ id: 'ui-circulation.settings.finePolicy.reminderFees.selectNoticeTemplate' }), value: '' }, ...noticeTemplateOptions]}
-          disabled={!canEdit}
+          disabled={!canEdit || isNoticeFormatNone(fields, index)}
         />
       </Col>
       <Col sm={2}>
@@ -167,22 +193,25 @@ const ReminderFeesFields = props => {
   );
 
   return (
-    <FieldArray
-      name="reminderFeesPolicy.reminderSchedule"
-      component={RepeatableField}
-      addLabel={<FormattedMessage id="ui-circulation.settings.finePolicy.reminderFees.add" />}
-      onAdd={fields => fields.push({
-        interval: null,
-        timeUnitId: 'day',
-        reminderFee: null,
-        noticeFormat: '',
-        noticeTemplateId: '',
-      })}
-      headLabels={headLabels}
-      renderField={renderField}
-      canAdd={canAdd}
-      canRemove={canDelete}
-    />
+    <FieldArray name="reminderFeesPolicy.reminderSchedule">
+      {({ fields }) => (
+        <RepeatableField
+          fields={fields}
+          addLabel={<FormattedMessage id="ui-circulation.settings.finePolicy.reminderFees.add" />}
+          onAdd={() => fields.push({
+            interval: null,
+            timeUnitId: 'day',
+            reminderFee: null,
+            noticeFormat: '',
+            noticeTemplateId: '',
+          })}
+          headLabels={renderHeadLabels(fields)}
+          renderField={renderField}
+          canAdd={canAdd}
+          canRemove={canDelete}
+        />
+      )}
+    </FieldArray>
   );
 };
 
@@ -190,6 +219,7 @@ ReminderFeesFields.propTypes = {
   canAdd: PropTypes.bool,
   canEdit: PropTypes.bool,
   canDelete: PropTypes.bool,
+  change: PropTypes.func.isRequired,
   noticeTemplates: PropTypes.arrayOf(PropTypes.shape({
     id: PropTypes.string,
     name: PropTypes.string,

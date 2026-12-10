@@ -97,6 +97,7 @@ jest.mock('@folio/stripes/components', () => ({
     htmlFor,
     id,
     children,
+    tagName, // eslint-disable-line no-unused-vars
     ...rest
   }) => (<label htmlFor={htmlFor} id={id} {...rest}>{children}</label>)),
   Layout: jest.fn(({ children, ...rest }) => <div {...rest}>{children}</div>),
@@ -125,6 +126,7 @@ jest.mock('@folio/stripes/components', () => ({
   Paneset: jest.fn(({ children }) => (<div>{children}</div>)),
   RadioButton: jest.fn(() => <input type="radio" />),
   RadioButtonGroup: jest.fn(({ children }) => (<div>{children}</div>)),
+  RepeatableField: jest.fn(() => null),
   Row: jest.fn(({ children, ...rest }) => <div {...rest}>{children}</div>),
   Select: jest.fn(() => <select> </select>),
   TextArea: jest.fn((props) => <textarea {...props} />),
