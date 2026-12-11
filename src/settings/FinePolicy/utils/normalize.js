@@ -4,6 +4,8 @@ import {
   cloneDeep,
 } from 'lodash';
 
+import { noticeMethodMap } from '../../../constants';
+
 export const isZeroOrBlank = (period) => {
   const isZero = !isUndefined(period) && Number(period.quantity) === 0;
   const isBlank = !isUndefined(period) && isEmpty(period.quantity);
@@ -22,10 +24,9 @@ export default (policy) => {
     delete finePolicy.overdueRecallFine;
   }
 
-  // A reminder with notice method None has no template
-  // ID is cleared to avoid sending a notice
+  // A reminder with notice method None sends no notice, so its template is removed, as is an empty template
   finePolicy.reminderFeesPolicy?.reminderSchedule?.forEach(reminder => {
-    if (isEmpty(reminder.noticeTemplateId)) {
+    if (reminder.noticeFormat === noticeMethodMap.NONE || isEmpty(reminder.noticeTemplateId)) {
       delete reminder.noticeTemplateId;
     }
   });

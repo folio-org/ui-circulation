@@ -126,7 +126,6 @@ jest.mock('@folio/stripes/components', () => ({
   Paneset: jest.fn(({ children }) => (<div>{children}</div>)),
   RadioButton: jest.fn(() => <input type="radio" />),
   RadioButtonGroup: jest.fn(({ children }) => (<div>{children}</div>)),
-  RepeatableField: jest.fn(() => null),
   Row: jest.fn(({ children, ...rest }) => <div {...rest}>{children}</div>),
   Select: jest.fn(() => <select> </select>),
   TextArea: jest.fn((props) => <textarea {...props} />),

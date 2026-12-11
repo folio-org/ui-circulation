@@ -27,8 +27,7 @@ describe('ReminderFeesFields', () => {
   const renderReminders = (reminders = reminderSchedule) => {
     const fields = { value: reminders };
 
-    const { children } = FieldArray.mock.lastCall[0];
-    const { headLabels, renderField } = children({ fields }).props;
+    const { headLabels, renderField } = FieldArray.mock.lastCall[0];
 
     render(
       <>
@@ -100,15 +99,27 @@ describe('ReminderFeesFields', () => {
     expect(change).not.toHaveBeenCalledWith(`reminderFeesPolicy.reminderSchedule[${EMAIL_INDEX}].noticeTemplateId`, '');
   });
 
-  it('should mark notice template as required when a reminder sends a notice', () => {
+  it('should show "No template" in notice template when notice method is None', () => {
     renderReminders();
 
-    expect(isNoticeTemplateHeaderRequired()).toBe(true);
+    expect(getFieldProps(NONE_INDEX, 'noticeTemplateId').dataOptions[0]).toEqual({
+      label: 'ui-circulation.settings.finePolicy.reminderFees.noTemplate',
+      value: '',
+    });
   });
 
-  it('should not mark notice template as required when no reminder sends a notice', () => {
+  it('should show "Select notice template" in notice template when notice method is Email', () => {
+    renderReminders();
+
+    expect(getFieldProps(EMAIL_INDEX, 'noticeTemplateId').dataOptions[0]).toEqual({
+      label: 'ui-circulation.settings.finePolicy.reminderFees.selectNoticeTemplate',
+      value: '',
+    });
+  });
+
+  it('should mark notice template as required even when no reminder sends a notice', () => {
     renderReminders([reminderSchedule[NONE_INDEX]]);
 
-    expect(isNoticeTemplateHeaderRequired()).toBe(false);
+    expect(isNoticeTemplateHeaderRequired()).toBe(true);
   });
 });
