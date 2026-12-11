@@ -97,6 +97,7 @@ jest.mock('@folio/stripes/components', () => ({
     htmlFor,
     id,
     children,
+    tagName, // eslint-disable-line no-unused-vars
     ...rest
   }) => (<label htmlFor={htmlFor} id={id} {...rest}>{children}</label>)),
   Layout: jest.fn(({ children, ...rest }) => <div {...rest}>{children}</div>),

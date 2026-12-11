@@ -81,6 +81,11 @@ describe('ReminderFeesSection', () => {
       expect(container).toHaveTextContent('ui-circulation.settings.finePolicy.reminderFees.noticeMethods.email');
     });
 
+    it('should format noticeFormat None as send no notice', () => {
+      const { container } = render(<>{formatter.noticeFormat({ ...mockItem, noticeFormat: 'None' })}</>);
+      expect(container).toHaveTextContent('ui-circulation.settings.finePolicy.reminderFees.noticeMethods.sendNoNotice');
+    });
+
     it('should format timeUnitId correctly', () => {
       const { container } = render(<>{formatter.timeUnitId(mockItem)}</>);
       expect(container).toHaveTextContent('ui-circulation.settings.finePolicy.reminderFees.timeUnit.days');

@@ -4,6 +4,7 @@ jest.mock('react-final-form', () => ({
   Field: jest.fn(({
     label,
     component,
+    dataOptions, // eslint-disable-line no-unused-vars
     'data-testid': testId,
     ...rest
   }) => (

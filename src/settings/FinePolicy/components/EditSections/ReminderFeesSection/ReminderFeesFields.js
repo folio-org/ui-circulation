@@ -16,7 +16,22 @@ import {
   Label,
 } from '@folio/stripes/components';
 
-import { timeUnits, noticeMethods } from '../../../../../constants';
+import {
+  timeUnits,
+  noticeMethods,
+  noticeMethodMap,
+} from '../../../../../constants';
+
+const isNoticeFormatNone = (fields, index) => fields.value?.[index]?.noticeFormat === noticeMethodMap.NONE;
+
+const handleNoticeFormatChange = (change, field) => ({ target: { value } }) => {
+  change(`${field}.noticeFormat`, value);
+
+  if (value === noticeMethodMap.NONE) {
+    // clear previously selected template
+    change(`${field}.noticeTemplateId`, '');
+  }
+};
 
 const ReminderFeesFields = props => {
   const { formatMessage } = useIntl();
@@ -26,6 +41,7 @@ const ReminderFeesFields = props => {
     canDelete = true,
     noticeTemplates = [],
     blockTemplates = [],
+    change,
   } = props;
   const sequenceLabel = formatMessage({ id: 'ui-circulation.settings.finePolicy.reminderFees.sequence' });
   const intervalLabel = formatMessage({ id: 'ui-circulation.settings.finePolicy.reminderFees.interval' });
@@ -35,6 +51,8 @@ const ReminderFeesFields = props => {
   const noticeMethodLabel = formatMessage({ id: 'ui-circulation.settings.finePolicy.reminderFees.noticeMethod' });
   const noticeTemplateLabel = formatMessage({ id: 'ui-circulation.settings.finePolicy.reminderFees.noticeTemplate' });
   const blockTemplateLabel = formatMessage({ id: 'ui-circulation.settings.finePolicy.reminderFees.blockTemplate' });
+  const selectNoticeTemplateLabel = formatMessage({ id: 'ui-circulation.settings.finePolicy.reminderFees.selectNoticeTemplate' });
+  const noTemplateLabel = formatMessage({ id: 'ui-circulation.settings.finePolicy.reminderFees.noTemplate' });
 
   const noticeTemplateOptions = noticeTemplates.map(it => ({
     label: it.name,
@@ -101,7 +119,7 @@ const ReminderFeesFields = props => {
     </Row>
   );
 
-  const renderField = (field, index) => (
+  const renderField = (field, index, fields) => (
     <Row>
       <Col sm={1}>
         {index + 1}
@@ -142,6 +160,7 @@ const ReminderFeesFields = props => {
           name={`${field}.noticeFormat`}
           component={Select}
           dataOptions={[{ label: formatMessage({ id: 'ui-circulation.settings.finePolicy.reminderFees.selectNoticeMethod' }), value: '' }, ...noticeMethodsOptions]}
+          onChange={handleNoticeFormatChange(change, field)}
           disabled={!canEdit}
         />
       </Col>
@@ -150,8 +169,8 @@ const ReminderFeesFields = props => {
           aria-label={noticeTemplateLabel}
           name={`${field}.noticeTemplateId`}
           component={Select}
-          dataOptions={[{ label: formatMessage({ id: 'ui-circulation.settings.finePolicy.reminderFees.selectNoticeTemplate' }), value: '' }, ...noticeTemplateOptions]}
-          disabled={!canEdit}
+          dataOptions={[{ label: isNoticeFormatNone(fields, index) ? noTemplateLabel : selectNoticeTemplateLabel, value: '' }, ...noticeTemplateOptions]}
+          disabled={!canEdit || isNoticeFormatNone(fields, index)}
         />
       </Col>
       <Col sm={2}>
@@ -190,6 +209,7 @@ ReminderFeesFields.propTypes = {
   canAdd: PropTypes.bool,
   canEdit: PropTypes.bool,
   canDelete: PropTypes.bool,
+  change: PropTypes.func.isRequired,
   noticeTemplates: PropTypes.arrayOf(PropTypes.shape({
     id: PropTypes.string,
     name: PropTypes.string,

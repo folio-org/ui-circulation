@@ -13,7 +13,7 @@ import {
 import ReminderFeesFields from './ReminderFeesFields';
 import { yesNoOptions } from '../../../../../constants';
 
-const ReminderFeesSection = ({ noticeTemplates, blockTemplates }) => {
+const ReminderFeesSection = ({ noticeTemplates, blockTemplates, change }) => {
   const intl = useIntl();
   const { formatMessage } = intl;
   const dataOptions = yesNoOptions.map(({ label, value }) => ({
@@ -90,6 +90,7 @@ const ReminderFeesSection = ({ noticeTemplates, blockTemplates }) => {
         <ReminderFeesFields
           noticeTemplates={noticeTemplates}
           blockTemplates={blockTemplates}
+          change={change}
         />
       </Accordion>
     </div>
@@ -97,6 +98,7 @@ const ReminderFeesSection = ({ noticeTemplates, blockTemplates }) => {
 };
 
 ReminderFeesSection.propTypes = {
+  change: PropTypes.func.isRequired,
   noticeTemplates: PropTypes.arrayOf(PropTypes.shape({
     id: PropTypes.string,
     name: PropTypes.string,
