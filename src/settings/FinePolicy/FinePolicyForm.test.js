@@ -15,6 +15,7 @@ import FinePolicyForm from './FinePolicyForm';
 import {
   FinesSection,
   OverdueAboutSection,
+  ReminderFeesSection,
 } from './components/EditSections';
 import {
   CancelButton,
@@ -194,5 +195,24 @@ describe('FinePolicyForm', () => {
         onCancel: mockedOnCancel,
       }, {});
     });
+  });
+
+  it('should pass block templates and their loaded state to "ReminderFeesSection"', () => {
+    const records = [{ id: 'block-template-1', name: 'Block template 1' }];
+
+    render(
+      <FinePolicyForm
+        {...defaultProps}
+        parentResources={{
+          ...defaultProps.parentResources,
+          blockTemplates: { records, hasLoaded: true },
+        }}
+      />
+    );
+
+    expect(ReminderFeesSection).toHaveBeenLastCalledWith(expect.objectContaining({
+      blockTemplates: records,
+      blockTemplatesLoaded: true,
+    }), {});
   });
 });

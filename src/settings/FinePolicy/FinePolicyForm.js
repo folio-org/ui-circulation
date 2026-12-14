@@ -64,6 +64,7 @@ class FinePolicyForm extends React.Component {
           id: PropTypes.string,
           name: PropTypes.string,
         })),
+        hasLoaded: PropTypes.bool,
       }),
     }).isRequired,
   };
@@ -89,7 +90,7 @@ class FinePolicyForm extends React.Component {
       },
       parentResources: {
         noticeTemplates: { records: noticeTemplates },
-        blockTemplates: { records: blockTemplates },
+        blockTemplates: { records: blockTemplates, hasLoaded: blockTemplatesLoaded },
       },
     } = this.props;
 
@@ -151,6 +152,7 @@ class FinePolicyForm extends React.Component {
                   policy
                   noticeTemplates={noticeTemplates}
                   blockTemplates={blockTemplates}
+                  blockTemplatesLoaded={blockTemplatesLoaded}
                   change={change}
                 />
               </AccordionSet>

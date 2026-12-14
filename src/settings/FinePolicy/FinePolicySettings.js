@@ -79,6 +79,7 @@ class FinePolicySettings extends React.Component {
       records: 'manualBlockTemplates',
       path:'manual-block-templates',
       params: {
+        query: 'cql.allRecords=1 sortby name',
         limit: MAX_UNPAGED_RESOURCE_COUNT,
       },
     },
