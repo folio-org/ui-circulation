@@ -1,7 +1,7 @@
 @import "@folio/stripes-components/lib/variables.css";
 
 .notice {
-  border: 1px solid rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--color-border);
   margin: 10px;
   width: 100%;
 }
@@ -9,7 +9,7 @@
 .header {
   padding: 0.15rem;
   font-weight: var(--text-weight-medium);
-  background-color: #e6e6e6;
+  background-color: var(--bg-hover);
 }
 
 .headerTitle {
