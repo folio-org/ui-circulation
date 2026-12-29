@@ -4,8 +4,8 @@
 
 /*Editor styles */
 .CodeMirror {
-  background: #f4f4f4;
-  border: 1px solid #cdcdcd;
+  background: var(--bg-hover);
+  border: 1px solid var(--color-border);
   border-radius: 2px;
   line-height: 23px;
 }
@@ -16,17 +16,17 @@
 
 .CodeMirror-gutters {
   border-right: 0;
-  background-color: #e5e5e5;
+  background-color: var(--bg-hover);
   white-space: nowrap;
 }
 
 .CodeMirror-linenumber {
   width: 19px;
-  color: #4d4d4d;
+  color: var(--color-text-p2);
 }
 
 .CodeMirror-hints {
-  background-color: #efefef;
+  background-color: var(--bg-hover);
   padding: 0;
   max-height: none;
 }
@@ -34,7 +34,7 @@
 .CodeMirror-hints-header {
   margin: 2px 2px 0 2px;
   padding: 0 14px;
-  background-color: #d7d7d7;
+  background-color: var(--bg-hover);
   text-align: center;
   font-weight: var(--text-weight-medium);
 }
@@ -42,11 +42,11 @@
 .CodeMirror-hints-subheader {
   margin: 2px 2px 0 2px;
   padding: 0 14px;
-  background-color: #e9e7e7;
+  background-color: var(--bg-hover);
   text-align: center;
   font-weight: var(--text-weight-regular);
-  border-bottom: #bebdbd solid 1px;
-  border-top: #bebdbd solid 1px;
+  border-bottom: var(--color-border) solid 1px;
+  border-top: var(--color-border) solid 1px;
   height: 20px;
   padding-top: 4px;
 }
@@ -73,7 +73,7 @@
 }
 
 .CodeMirror-hints-multiple-selection .CodeMirror-hints-subheader input:focus {
-  border: 1px solid #2b75bb;
+  border: 1px solid light-dark(#2b75bb, #8ab4f8);
   padding: 0 6px;
   box-shadow: inset 0 0 0 2px rgba(37, 118, 195, 0.3);
   outline: none;
@@ -148,9 +148,9 @@
 }
 
 .CodeMirror-hint-section-button.disabled {
-  background-color: #ccc;
-  border-color: #ccc;
-  color: rgba(0, 0, 0, 0.62);
+  background-color: light-dark(#ccc, #555);
+  border-color: var(--color-border);
+  color: var(--color-text-p2);
   transition: background-color 0.25s, color 0.25s, opacity ease-in-out 500ms;
   pointer-events: none;
 }
@@ -193,24 +193,24 @@
 }
 
 .CodeMirror-hint:hover {
-  background-color: #d7d7d7;
+  background-color: var(--bg-hover);
 }
 
 .rule-hint-major {
-  background-color: #fff;
+  background-color: var(--bg);
 }
 
 .rule-hint-strong {
   font-weight: var(--text-weight-medium);
-  background-color: #d7d7d7;
+  background-color: var(--bg-hover);
 }
 
 /* Codemirror foldgutter styles */
 
 .Rules-foldmarker {
-  color: blue;
-  text-shadow: #b9f 1px 1px 2px, #b9f -1px -1px 2px, #b9f 1px -1px 2px,
-    #b9f -1px 1px 2px;
+  color: light-dark(blue, #8ab4f8);
+  text-shadow: light-dark(#b9f, transparent) 1px 1px 2px, light-dark(#b9f, transparent) -1px -1px 2px, light-dark(#b9f, transparent) 1px -1px 2px,
+    light-dark(#b9f, transparent) -1px 1px 2px;
   font-family: arial;
   line-height: 0.3;
   cursor: pointer;
@@ -247,7 +247,7 @@
 
 .cm-a,
 .cm-a-selector {
-  color: darkgreen;
+  color: light-dark(darkgreen, #6fd36f);
 }
 
 .CodeMirror-linewidget {
@@ -277,7 +277,7 @@
 
 .cm-b,
 .cm-b-selector {
-  color: #647232;
+  color: light-dark(#647232, #b5c96a);
 }
 
 .cm-b:before {
@@ -286,7 +286,7 @@
 
 .cm-c,
 .cm-c-selector {
-  color: #d22d1e;
+  color: light-dark(#d22d1e, #ff7b6e);
 }
 
 .cm-c:before {
@@ -295,7 +295,7 @@
 
 .cm-g,
 .cm-g-selector {
-  color: #1d62df;
+  color: light-dark(#1d62df, #7fb0ff);
 }
 
 .cm-g:before {
@@ -304,7 +304,7 @@
 
 .cm-m,
 .cm-m-selector {
-  color: #7b4c0f;
+  color: light-dark(#7b4c0f, #e0a85c);
 }
 
 .cm-m:before {
@@ -313,7 +313,7 @@
 
 .cm-s,
 .cm-s-selector {
-  color: green;
+  color: light-dark(green, #5fd35f);
 }
 
 .cm-s:before {
@@ -322,7 +322,7 @@
 
 .cm-t,
 .cm-t-selector {
-  color: #006c6c;
+  color: light-dark(#006c6c, #4fd1d1);
 }
 
 .cm-t:before {
@@ -330,23 +330,23 @@
 }
 
 .cm-policy {
-  color: #409;
+  color: light-dark(#409, #c9a3ff);
   text-decoration: underline;
 }
 
 .cm-tab:before {
   content: "...";
-  color: #ccc;
+  color: light-dark(#ccc, #888);
   line-height: 14px;
   height: 21px;
   position: absolute;
   margin: 0 2px;
   padding: 0 2px;
-  border-left: 1px solid #bbb;
+  border-left: 1px solid var(--color-border);
 }
 
 .CodeMirror.cm-s-default .cm-comment {
-  color: #838383;
+  color: var(--color-text-p2);
 }
 
 .cm-comment:before {
@@ -354,8 +354,115 @@
 }
 
 .rule-error {
-  background: #f87171;
-  color: #600;
+  background: light-dark(#f87171, #7a1f1f);
+  color: light-dark(#600, #ffd6d6);
   font-weight: var(--text-weight-medium);
   padding: 1px 55px;
+}
+
+/* CodeMirror default-theme tokens and base colors, for light and dark */
+.cm-s-default .cm-header {
+  color: light-dark(#a0a, #e07be0);
+}
+
+.cm-s-default .cm-quote {
+  color: light-dark(#090, #6fd36f);
+}
+
+.cm-s-default .cm-keyword {
+  color: light-dark(#708, #d9a0ff);
+}
+
+.cm-s-default .cm-atom {
+  color: light-dark(#219, #b4a0ff);
+}
+
+.cm-s-default .cm-number {
+  color: light-dark(#164, #8fd19e);
+}
+
+.cm-s-default .cm-def {
+  color: light-dark(#00f, #7fb0ff);
+}
+
+.cm-s-default .cm-variable-2 {
+  color: light-dark(#05a, #7fc4ff);
+}
+
+.cm-s-default .cm-variable-3 {
+  color: light-dark(#085, #5fd3a8);
+}
+
+.cm-s-default .cm-string {
+  color: light-dark(#a11, #ff8f8f);
+}
+
+.cm-s-default .cm-string-2 {
+  color: light-dark(#f50, #ffa066);
+}
+
+.cm-s-default .cm-meta {
+  color: light-dark(#555, #bbb);
+}
+
+.cm-s-default .cm-qualifier {
+  color: light-dark(#555, #bbb);
+}
+
+.cm-s-default .cm-builtin {
+  color: light-dark(#30a, #c8a8ff);
+}
+
+.cm-s-default .cm-bracket {
+  color: light-dark(#997, #c9b96a);
+}
+
+.cm-s-default .cm-tag {
+  color: light-dark(#170, #7fd37f);
+}
+
+.cm-s-default .cm-attribute {
+  color: light-dark(#00c, #8ab4f8);
+}
+
+.cm-s-default .cm-hr {
+  color: light-dark(#999, #aaa);
+}
+
+.cm-s-default .cm-link {
+  color: light-dark(#00c, #8ab4f8);
+}
+
+.cm-s-default .cm-error {
+  color: light-dark(#f00, #ff6b6b);
+}
+
+.CodeMirror {
+  color: var(--color-text);
+}
+
+.CodeMirror-cursor {
+  border-left-color: var(--color-text);
+}
+
+.CodeMirror-selected {
+  background: light-dark(#d9d9d9, rgba(100 170 240 / 30%));
+}
+
+.CodeMirror-focused .CodeMirror-selected {
+  background: light-dark(#d7d4f0, rgba(100 170 240 / 30%));
+}
+
+.CodeMirror-hints {
+  border-color: light-dark(silver, var(--color-border));
+  box-shadow: 2px 3px 5px light-dark(rgba(0 0 0 / 20%), rgba(0 0 0 / 60%));
+}
+
+.CodeMirror-hint {
+  color: var(--color-text);
+}
+
+li.CodeMirror-hint-active {
+  background: light-dark(#08f, var(--primary));
+  color: #fff;
 }
